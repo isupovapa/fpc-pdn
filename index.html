@@ -1,0 +1,2329 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Смена стажёра: Защита данных пассажиров — АО «ФПК»</title>
+<style>
+  :root {
+    --bg-outer: #E5E7EB;
+    --bg-app: #F2F4F7;
+    --surface: #FFFFFF;
+    --surface-glass: rgba(255, 255, 255, 0.90);
+    --dark: #23282D;
+    --dark-2: #161A1E;
+    --red: #D91E18;
+    --red-dark: #A81510;
+    --red-soft: #FEF2F2;
+    --red-border: #FECACA;
+    --green: #15803D;
+    --green-btn: #23282D;
+    --green-bright: #15803D;
+    --green-dark: #111417;
+    --green-soft: #F0FDF4;
+    --green-border: #BBF7D0;
+    --amber: #B45309;
+    --amber-soft: #FFFBEB;
+    --out-bg: #E2E8F0;
+    --out-border: #CBD5E1;
+    --text: #1E293B;
+    --muted: #64748B;
+    --border: rgba(30, 41, 59, 0.09);
+    --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.12);
+    --radius-xl: 24px;
+    --radius-lg: 18px;
+    --radius-md: 14px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg-outer);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Subtle Telegram-style wallpaper pattern */
+  .app-shell {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background-color: #F2F4F7;
+    background-image:
+      url("data:image/svg+xml,%3Csvg width='88' height='88' viewBox='0 0 88 88' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2364748B' stroke-opacity='0.055' stroke-width='1.2'%3E%3Crect x='14' y='16' width='18' height='12' rx='3'/%3E%3Ccircle cx='18' cy='31' r='2'/%3E%3Ccircle cx='28' cy='31' r='2'/%3E%3Cpath d='M58 18l6-3 6 3v7c0 4-6 7-6 7s-6-3-6-7v-7z'/%3E%3Crect x='54' y='56' width='20' height='12' rx='2'/%3E%3Cline x1='59' y1='60' x2='69' y2='60'/%3E%3Cline x1='59' y1='64' x2='66' y2='64'/%3E%3Ccircle cx='23' cy='62' r='6'/%3E%3Cpath d='M20 62l2 2 4-4'/%3E%3C/g%3E%3C/svg%3E");
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 0 48px rgba(15, 23, 42, 0.12);
+    overflow-x: hidden;
+  }
+
+  /* ===== NATIVE MESSENGER STICKY HEADER ===== */
+  .tg-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    padding: 8px 14px 10px;
+  }
+
+  /* Stories-style 7-segment progress bar at very top */
+  .stories-bar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    margin-bottom: 9px;
+  }
+
+  .story-seg {
+    height: 3.5px;
+    border-radius: 99px;
+    background: rgba(15, 23, 42, 0.10);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .story-seg.done {
+    background: var(--green-bright);
+  }
+
+  .story-seg.active {
+    background: var(--red);
+    box-shadow: 0 0 6px rgba(226, 26, 26, 0.45);
+  }
+
+  .tg-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .tg-peer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .avatar-ring {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    padding: 0;
+    background: transparent;
+    flex-shrink: 0;
+  }
+
+  .avatar-ring img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    background: #F1F5F9;
+    border: none;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+  }
+
+  .online-dot {
+    position: absolute;
+    bottom: 1px;
+    right: 1px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--green-bright);
+    border: 2px solid #FFFFFF;
+  }
+
+  .tg-peer-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .tg-peer-name {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.2;
+  }
+
+  .tg-peer-status {
+    font-size: 12px;
+    font-weight: 600;
+    color: #16A34A;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+  }
+
+  .tg-peer-status.typing {
+    color: var(--red);
+  }
+
+  .hdr-typing-dots {
+    display: inline-flex;
+    gap: 2px;
+    margin-left: 1px;
+  }
+
+  .hdr-typing-dots span {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--red);
+    animation: dotBounce 1.1s infinite ease-in-out;
+  }
+
+  .hdr-typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+  .hdr-typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+
+  @keyframes dotBounce {
+    0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+    40% { opacity: 1; transform: translateY(-2.5px); }
+  }
+
+  .tg-hud-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 9px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 800;
+    background: rgba(15, 23, 42, 0.05);
+    color: var(--dark);
+    border: 1px solid rgba(15, 23, 42, 0.06);
+  }
+
+  .hud-pill.streak {
+    background: #F1F5F9;
+    color: var(--dark);
+    border-color: rgba(30, 41, 59, 0.08);
+  }
+
+  .hud-pill.score-ok {
+    background: #F1F5F9;
+    color: var(--dark);
+    border-color: rgba(30, 41, 59, 0.08);
+  }
+
+  .hud-pill.score-warn {
+    background: #F1F5F9;
+    color: var(--dark);
+    border-color: rgba(30, 41, 59, 0.08);
+  }
+
+  .hud-pill.score-danger {
+    background: var(--red-soft);
+    color: var(--red);
+    border-color: var(--red-border);
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(30, 41, 59, 0.10);
+    background: #F1F5F9;
+    color: var(--dark);
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.1s ease, background 0.15s;
+  }
+
+  .icon-btn:active {
+    transform: scale(0.92);
+  }
+
+  .icon-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 99px;
+    background: var(--red);
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid #FFFFFF;
+  }
+
+  /* ===== HORIZONTAL THEMATIC STRIP ===== */
+  .levels-strip {
+    display: flex;
+    gap: 6px;
+    padding: 10px 14px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .levels-strip::-webkit-scrollbar { display: none; }
+
+  .level-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .level-chip.active {
+    background: var(--red);
+    border-color: var(--red);
+    color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(217, 30, 24, 0.22);
+  }
+
+  .level-chip.done {
+    background: #FFFFFF;
+    border-color: rgba(15, 23, 42, 0.09);
+    color: var(--green);
+  }
+
+  /* ===== MAIN SCREEN AREA ===== */
+  .screen {
+    padding: 10px 14px 24px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .screen.chat-mode {
+    padding-bottom: 12px;
+  }
+
+  /* ===== BENTO CARDS (Intro & Final) ===== */
+  .bento-card {
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: var(--radius-xl);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+  }
+
+  .bento-hero {
+    background: linear-gradient(145deg, #23282D 0%, #161A1E 100%);
+    color: #FFFFFF;
+    border: none;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .summary-strip {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: var(--radius-lg);
+    padding: 11px 14px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .badge-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 800;
+    background: rgba(226, 26, 26, 0.24);
+    color: #FCA5A5;
+    border: 1px solid rgba(248, 113, 113, 0.38);
+  }
+
+  h1 {
+    font-size: 21px;
+    line-height: 1.24;
+    margin: 10px 0 7px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  h2 {
+    font-size: 17px;
+    line-height: 1.3;
+    margin: 0 0 6px;
+    font-weight: 800;
+  }
+
+  .bento-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .mini-bento {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: var(--radius-lg);
+    padding: 12px 13px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .mini-bento-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+
+  .mini-bento-val {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  /* Input */
+  .input-label {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .text-input {
+    width: 100%;
+    padding: 13px 14px;
+    border-radius: var(--radius-md);
+    border: 1.5px solid #CBD5E1;
+    font-size: 16px;
+    font-family: inherit;
+    background: #F8FAFC;
+    color: var(--text);
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .text-input:focus {
+    outline: none;
+    border-color: var(--red);
+    background: #FFFFFF;
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn-primary {
+    width: 100%;
+    padding: 15px 18px;
+    border: none;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, #EF2323 0%, var(--red) 100%);
+    color: #FFFFFF;
+    font-size: 15.5px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(226, 26, 26, 0.32), 0 3px 0 var(--red-dark);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-primary:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 8px rgba(226, 26, 26, 0.25), 0 1px 0 var(--red-dark);
+  }
+
+  .btn-success {
+    width: 100%;
+    padding: 15px 18px;
+    border: none;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, #2D333A 0%, #23282D 100%);
+    color: #FFFFFF;
+    font-size: 15.5px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(35, 40, 45, 0.24), 0 3px 0 #111417;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-success:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 8px rgba(35, 40, 45, 0.18), 0 1px 0 #111417;
+  }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 13px 16px;
+    border: 1.5px solid rgba(15, 23, 42, 0.12);
+    border-radius: var(--radius-lg);
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--dark);
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    transition: transform 0.08s ease, background 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-secondary:active {
+    transform: scale(0.98);
+    background: #F8FAFC;
+  }
+
+  .btn-quiet {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: var(--radius-lg);
+    background: transparent;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: none;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-quiet:active {
+    background: rgba(15, 23, 42, 0.04);
+  }
+
+  .study-topic-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #334155;
+    padding: 2px 2px 0;
+  }
+
+  /* ===== STORIES-STYLE FLIP CARDS ===== */
+  .case-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .case-level-pill {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--dark);
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    padding: 5px 11px;
+    border-radius: 99px;
+  }
+
+  .case-num-pill {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .story-dots {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 2px;
+  }
+
+  .story-dot {
+    flex: 1;
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(15, 23, 42, 0.12);
+    transition: background 0.25s ease;
+  }
+
+  .story-dot.active {
+    background: var(--red);
+  }
+
+  .story-dot.done {
+    background: var(--green-bright);
+  }
+
+  .flip-scene {
+    perspective: 1100px;
+    cursor: pointer;
+  }
+
+  .flip-card {
+    position: relative;
+    width: 100%;
+    min-height: 270px;
+    transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+    transform-style: preserve-3d;
+  }
+
+  .flip-card.is-flipped {
+    transform: rotateY(180deg);
+  }
+
+  .flip-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 26px;
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .flip-front {
+    background: linear-gradient(160deg, #FFFFFF 0%, #F8FAFC 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.95);
+    color: var(--text);
+  }
+
+  .flip-back {
+    background: linear-gradient(155deg, #23282D 0%, #14181D 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+    transform: rotateY(180deg);
+  }
+
+  .flip-top-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .flip-num {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 99px;
+    background: #F1F5F9;
+    color: #334155;
+  }
+
+  .flip-back .flip-num {
+    background: rgba(226, 26, 26, 0.25);
+    color: #FCA5A5;
+  }
+
+  .flip-status-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: rgba(15, 23, 42, 0.05);
+    color: var(--muted);
+  }
+
+  .flip-question {
+    font-size: 19.5px;
+    font-weight: 700;
+    line-height: 1.38;
+    color: #1E293B;
+    margin: 16px 0;
+    letter-spacing: -0.01em;
+  }
+
+  .flip-answer {
+    font-size: 15px;
+    line-height: 1.5;
+    color: #F1F5F9;
+    margin: 10px 0;
+  }
+
+  .flip-ref {
+    font-size: 12px;
+    color: #94A3B8;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding-top: 9px;
+  }
+
+  .flip-hint {
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748B;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: transparent;
+    padding: 6px 0 2px;
+  }
+
+  .card-nav-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .mini-nav-btn {
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    border: 1.5px solid rgba(15, 23, 42, 0.12);
+    background: #FFFFFF;
+    color: var(--dark);
+    font-size: 14.5px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #CBD5E1;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+  }
+
+  .mini-nav-btn:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #CBD5E1;
+  }
+
+  .mini-nav-btn:disabled {
+    opacity: 0.42;
+    cursor: default;
+    box-shadow: none;
+  }
+
+  .mini-nav-btn-green {
+    background: linear-gradient(180deg, #2D333A 0%, #23282D 100%);
+    border-color: #111417;
+    color: #FFFFFF;
+    box-shadow: 0 3px 0 #111417;
+  }
+
+  .mini-nav-btn-green:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #111417;
+  }
+
+  .mini-nav-btn-green:disabled {
+    background: #E2E8F0;
+    border-color: #CBD5E1;
+    color: var(--muted);
+    opacity: 0.55;
+    box-shadow: none;
+  }
+
+  /* ===== NATIVE MESSENGER CHAT FEED ===== */
+  .chat-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    padding: 4px 0 8px;
+  }
+
+  .msg-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    animation: msgPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .msg-row.out {
+    flex-direction: row-reverse;
+  }
+
+  @keyframes msgPopIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .msg-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
+    background: #FFFFFF;
+  }
+
+  .msg-avatar.mentor-ava {
+    border-color: #FFFFFF;
+  }
+
+  .msg-bubble-wrap {
+    max-width: 83%;
+    position: relative;
+  }
+
+  .msg-bubble {
+    background: #FFFFFF;
+    border-radius: 20px 20px 20px 6px;
+    padding: 11px 14px 9px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    font-size: 15px;
+    line-height: 1.44;
+    color: var(--text);
+    position: relative;
+  }
+
+  /* Messenger bubble tail (incoming) */
+  .msg-row.in .msg-bubble::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: -6px;
+    width: 12px;
+    height: 12px;
+    background: radial-gradient(circle at 0 0, transparent 10px, #FFFFFF 10.5px);
+  }
+
+  /* Outgoing bubble (soft graphite-slate #E2E8F0 with #1E293B text) */
+  .msg-row.out .msg-bubble {
+    background: #E2E8F0;
+    border: 1px solid #CBD5E1;
+    color: #1E293B;
+    border-radius: 20px 20px 6px 20px;
+  }
+
+  .msg-row.out .msg-bubble::before {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    right: -6px;
+    width: 12px;
+    height: 12px;
+    background: radial-gradient(circle at 100% 0, transparent 10px, #E2E8F0 10.5px);
+  }
+
+  /* Mentor reply bubbles: stay clean white with thin left accent stripe */
+  .msg-bubble.mentor-ok {
+    background: #FFFFFF;
+    border: 1px solid rgba(30, 41, 59, 0.08);
+    border-left: 4px solid #15803D;
+  }
+
+  .msg-row.in .msg-bubble.mentor-ok::before {
+    display: none;
+  }
+
+  .msg-bubble.mentor-err {
+    background: #FFFFFF;
+    border: 1px solid rgba(30, 41, 59, 0.08);
+    border-left: 4px solid #DC2626;
+  }
+
+  .msg-row.in .msg-bubble.mentor-err::before {
+    display: none;
+  }
+
+  .msg-sender-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .msg-sender {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #1E293B;
+  }
+
+  .msg-row.out .msg-sender {
+    color: #475569;
+  }
+
+  .msg-status-pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 99px;
+  }
+
+  .mentor-ok .msg-status-pill {
+    color: #15803D;
+    background: #F0FDF4;
+    border: 1px solid #BBF7D0;
+  }
+
+  .mentor-err .msg-status-pill {
+    color: #DC2626;
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+  }
+
+  .msg-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-top: 5px;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .msg-checks {
+    color: #475569;
+    font-size: 12px;
+    letter-spacing: -2px;
+    padding-right: 2px;
+    font-weight: 800;
+  }
+
+  /* Telegram-style reaction badge on trainee message */
+  .msg-reaction {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    position: absolute;
+    bottom: -11px;
+    left: 10px;
+    background: #FFFFFF;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 99px;
+    padding: 2px 7px;
+    font-size: 13px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+    animation: reactionPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    z-index: 2;
+  }
+
+  @keyframes reactionPop {
+    from { opacity: 0; transform: scale(0.4); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* Typing bubble inside chat */
+  .typing-bubble {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #FFFFFF;
+    border-radius: 20px 20px 20px 6px;
+    padding: 11px 15px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    font-size: 13.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .typing-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .typing-dots span {
+    width: 6.5px;
+    height: 6.5px;
+    border-radius: 50%;
+    background: var(--red);
+    animation: dotBounce 1.1s infinite ease-in-out;
+  }
+
+  .typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+
+  /* ===== BOTTOM GLASSMORPHISM REPLY DOCK ===== */
+  .reply-dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 40;
+    margin: auto -14px -12px;
+    padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.84);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
+    box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.07);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .reply-dock-label {
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 8px;
+    padding-left: 2px;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+
+  .options-list.fading-out {
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+  }
+
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1.5px solid rgba(15, 23, 42, 0.10);
+    border-radius: 16px;
+    padding: 12px 13px;
+    font-size: 14.5px;
+    line-height: 1.38;
+    font-family: inherit;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    transition: transform 0.08s ease, border-color 0.15s, background 0.15s;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .option-btn:hover {
+    border-color: rgba(226, 26, 26, 0.35);
+    background: #FFFFFF;
+  }
+
+  .option-btn:active {
+    transform: scale(0.985);
+    background: #F8FAFC;
+  }
+
+  .option-letter {
+    width: 25px;
+    height: 25px;
+    border-radius: 8px;
+    background: #F1F5F9;
+    color: var(--dark);
+    font-size: 12.5px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* Fake messenger input placeholder while mentor is typing */
+  .fake-input-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(15, 23, 42, 0.05);
+    border-radius: 99px;
+    padding: 11px 16px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .dock-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    animation: msgPopIn 0.26s ease forwards;
+  }
+
+  /* ===== MENTOR INTRO/FINAL BUBBLE CARD ===== */
+  .mentor-inline-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: var(--radius-xl);
+    padding: 13px 14px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .mentor-inline-ava {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: none;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
+    flex-shrink: 0;
+  }
+
+  .mentor-inline-label {
+    font-size: 13px;
+    font-weight: 800;
+    color: #1E293B;
+    margin-bottom: 3px;
+  }
+
+  .mentor-inline-text {
+    font-size: 14.5px;
+    color: #1E293B;
+  }
+
+  /* ===== BOTTOM SHEET MODAL (16 CARDS) ===== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 100;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal-sheet {
+    width: 100%;
+    max-width: 480px;
+    max-height: 84vh;
+    background: #FFFFFF;
+    border-top-left-radius: 26px;
+    border-top-right-radius: 26px;
+    padding: 18px 16px 26px;
+    overflow-y: auto;
+    box-shadow: 0 -12px 34px rgba(15, 23, 42, 0.24);
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .close-btn {
+    border: none;
+    background: #F1F5F9;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .base-item {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: var(--radius-md);
+    padding: 11px 13px;
+    margin-bottom: 8px;
+    font-size: 13.5px;
+  }
+
+  .base-item-title {
+    font-weight: 800;
+    color: var(--dark);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .tag-pill {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .tag-viewed { background: var(--green-soft); color: var(--green); }
+  .tag-new { background: #E2E8F0; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- NATIVE MESSENGER HEADER -->
+  <header class="tg-header">
+    <div class="stories-bar" id="storiesBar" aria-label="Прогресс по темам"></div>
+    <div class="tg-header-row">
+      <div class="tg-peer">
+        <div class="avatar-ring">
+          <img id="hdrMentorAva" alt="Наставник">
+          <span class="online-dot" title="В сети"></span>
+        </div>
+        <div class="tg-peer-info">
+          <div class="tg-peer-name" id="hudTitle">Наставник · ФПК</div>
+          <div class="tg-peer-status" id="hudStatus">в сети</div>
+        </div>
+      </div>
+
+      <div class="tg-hud-right">
+        <div class="hud-pill streak" title="Серия верных ответов">🔥 <span id="streakVal">0</span></div>
+        <div class="hud-pill score-ok" id="scorePill" title="Шкала безопасности">🛡️ <span id="scoreVal">100%</span></div>
+        <button type="button" class="icon-btn" id="openBaseBtn" title="Карточки правил">
+          🗂️
+          <span class="icon-badge" id="baseCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- THEMATIC CHIPS -->
+  <nav class="levels-strip" id="levelsStrip" aria-label="Тематические блоки"></nav>
+
+  <!-- MAIN SCREEN -->
+  <main class="screen" id="appScreen"></main>
+</div>
+
+<!-- 16 CARDS BOTTOM SHEET -->
+<div class="modal-backdrop" id="baseModal">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h2 style="margin:0;">🗂️ Карточки правил (16)</h2>
+      <button type="button" class="close-btn" id="closeBaseBtn" aria-label="Закрыть">✕</button>
+    </div>
+    <p style="font-size:13.5px; color:var(--muted); margin:0 0 12px;">
+      Шпаргалка по Политике обработки ПДн АО «ФПК» № 509.
+    </p>
+    <div id="baseList"></div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // EMBEDDED 3D CARTOON AVATARS (BASE64, OFFLINE-READY)
+  const AVATARS = {"mentor": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCACgAKADASIAAhEBAxEB/8QAHAAAAQUBAQEAAAAAAAAAAAAAAgMEBQYHAQgA/8QAPxAAAgEDAgMEBwYEBAcBAAAAAQIDAAQRBSEGEjEHE0FRFCJhcYGRoSMyQlKxwRUzYnIIFkOCJCU0U6LR4fD/xAAbAQACAwEBAQAAAAAAAAAAAAACBAEDBQAGB//EACYRAAICAQQCAQQDAAAAAAAAAAABAgMRBBIhMQUiURMyQYEjYcH/2gAMAwEAAhEDEQA/AL2oroG9EFroXes41z4CiUV0LtRqu9WQAkfBaMLRKtGFq4qYAWq3xJx5pHDhkhdmuruMgNBCd1J6Bm6D3daleJtTOi6HdXy7NGoAbH3cnHN8Nz8K85azdztqs1nGO+eabKEt98nO5J9+c+yq5za4QcI55Zeb/tf127uU/htrb28TcwCMveHY+ZplH2pcXS3IjLwx742hHiPb8arsUV1ptxHFevFbpDhsqQ5YHyH709jvLRL7InMhZcxNgBTjwPtqhymMRjWaBwl2mTXlzHZ66kMfeHlW4ReUKT05h5bHfwrRcAgEEEHcEeNee4dZtmuQ72y80bbgHocEfGrxwv2lWGkafFp2oR3brbjCzoA4CeBI64FHXY+pAWQXcTS+WhxXbWeG9to7q3kWWGVeZJFOQwoytMFAkRXxWlCK4RQslCRFCVpUihIoQhMihIpUrQkVBIoIT5V8YseFSYtqGS1xS+SVIjuWiQUrLCVPShRd6vrIkxRRRYrqrRYq/BSUrtR9IOgIluAzGX7p6E8p2Ps6/OsiubWy0m3ilQCeRlBEsgBZT19U+A8j7N60/tK1kz3cegxnuwsfpDv+ZgRhPlk1hfEGoNLeyd2WQFsiMjIyfKqGk22XJ4WAr/VpL+5POOVgcrjoM9QPYeuPaR5UKwzMv2ecHcEfhYdDSdpbd6o9LAVztyp6xq5aHw695D3cUGo3GRj7JQSPj0+tUWWYL6qnIiLLTvS4o71WAWZMEZ+6wzt8xT640yXMBt25i7hRjy6n6UtfcK69w9HP/wAvvjaOedWeHBXzBxkdd/iajNM1e7sp1WSKTKA4XG5yelU7m+Uy/Ylw0XDh3iy74c1iC2jLSWgVY7iLO25yCB5gfrWxWl3BqFtHdW0qywyDmR16EVhsSpNbNeCPknfLEnzPjV87KrvuorrTCxZV+1BByqsTuo+GDTFFnO0Xvr43F8K0JFKkUJGKbYqhPFCRShFDihwEJkUJFKkUJFCSWFUrrxjHSlFr5yMUu0ARlxGBTQLvT+5PWmYHrVdUTJhqK6SFBY9AMmuqNq+m2hkIUuQpwo6nbpTH4AMH401glrq6mz3vfOwYHBCnfP8A+9lZ8qvNJ30hPeybgH8CnxP9R8vL31bOLprcT3UglDNDktGPWMfmSPAA+Lbb9DRcDcJy3Sx6vfxlVf14Y232P4j5k+dKTeI8DVcMywyb4I4DjkCXd6hwd1jP6t/6rXtKs4bWNUjRVA2AAqiJrWqQ4TTNOtQi/wCpezcnN7kG+PefhS9tx9rthIFv9BgmjHV7SUn6b0hJZeWaGOMJGnwoMUld6Dpd8r+labZzFxhi8Kkke/GajuHOJbbX7T0iCGeHlblZJVwQf3qc75FUs7qqjcknAFSsFEm0zKuM+z2PSInvtEUwwjd4skqnvH5fqKY9mcwN+hij5AXeKaIYzE+Mk+0ZFbDKkVxAw9WWNgQcHmBFY9wrCeHu1XU9JT+TKhZAf7eYH5ZoqcqaOte+t57RqBFARShGaEitZmahMihIpQihxQtBAEUJFGRQkVBxYFbAr522oBRMMil2SkMrg5psv3qdXC4NNwN6urIkKKNqgOOry4tdCKWrmOWeQRc48B1NWBRUXxTpj6lpDrGMyRMJVHnjr9KK7Ox4D0zirYuXRi0PpVxfxR2d3cRXzzpbLcxnlfDsM7jrgA7HatJ4qnlktlggS2E0eGMqwqHcAY5TjA388ZzVc4VsoE4gWKVAJFc3KZ8cKV/c1N3jmbUZUxljuo88HOPpSik1DI/bWp2vBl2u6rxFpulrq9xDbWkM7fY28hJlYZG7HYL1G25+tSvDWp6hqumRahNaPCjMFVu8EiOeXmwCN0YruAeuD4jFaLf8G6fxBYPaz8sttMpHI3kSDkeRyAfeKRbhW24a4UTRdMtlSITi4eRjlnYAgHyAx+/nXSnU4f2URV6s7yhzwtftInLk5GPGnPE17b3Vk9hOzsHwSsZINMeGuGxeWct1cR4lRSIsHoB0Pxqh9o1jxTPptr/C7ab0eSQy3KrJyGQ8zDlLE7KAoGM+Od6Xrq3ywi+21QW5ontL0WK2ug+n6nqOnT/hk5iyA/1DAyKfcNadea12h6nrt5EsXoiQQFk3SSUQANynxGST9KaRcCz6bw/oGqaHA1jxBJcAS2JuGMc8BYn1+Y7FVx6+ASMZ3NXKGw1HT9XU20sVxb3TPLcJL6piHMN1I2OCSBsMjr0puqjbLnkVt1G+KaWCaYUJFKEUJFOMUE2oCKUYUBFQEgDQmjNCRQskm0FKkbUEY2pXl2pVhDK4FNAN6fXA60zA9arqwWKqKLBNcWjFXoAgZuENNXUhq8SzR3UYYgLJ6hyDn1fiemKpWs3Jh1X1SRvWqYrMOM9Nks9VZsHlPrKfMUvqIYjwO6Sx7/Zj6xv7jAKXix53wygipK4uoxZNc390Z1XGF5QiZ9oHX41X4tOg1TRZVSVobkLmORd+Vh5jxHmKjtM4iv8Al/hup6Klw33WFs+Of+1W+97gc1m4bNLCfRf+GtYtLhGCXUTlvAHrSsMkdo7W16gWMsWhlPQgnOCfDeqdpmn8IW0hlnkvtOPNzmK4V4VQ+0irFPrkE0vdW5E9vygiQDKEew+NDlrsidab4JdJLaGYOmHc9BH67N7sUtawugeWYASyYyoOQijoufHqST5k+ymWhqJS8qpyxrsMeJqVNamlj65Zlat++0BqEjajYUNMsWEyKE0ZoDQsJAGhaiJ3oTUEk/GMUr4UmpoiwxSbZKG1wNqZ43p1cPTTOTV1TOaFVoxQKaMGmEAGKgOM7aCbR2klX1oj6rY3GfCp9fKqVxpxDAfTNHkjMciLHJG56TA55sf2kAfGhsfqwquZpIqOlX4s7jHPzQscZFTy6ZctKLrT3hYN1SQZVvfWd3E8ltIzxnr1HgffUtw7xNqsUqxRwO6k9Ccj51kS+UbsE10XpdPkuyh1W2tuSMghAWZdvYSR9KfiKXXrjliHJbR+q0uNhjwXzP6UtpFguqcxvbgSSRBWkto8gKGGRk9T8MVYFjSJAkaqiKMBVGABTNOmc8Sm+BHUazD2x7EoLeO1hSGJeVEGAKI0VcNaPXRmN55YBoKMmgNcSAaTNKGgahCQB60JojQNUEk0JfbXGn261F+mY8aBrvPjSDZeoDyWbmPWgU00E/MaXjbNMUgTWByKUBz0qu8R8V/5dtpZ/wCE6jdJCoLzpEVgjz0DSHbPuBx44rIeJO2PWNUDwQOtlCdikGQW97dT9K0K6JT5E7Lox4N6i1O0drmKC4imuLflWSNGyYywOM+XQ1V9e0SHXEKXKNkHKSLsyHzBrBOGON9Q4W4ij1aDnmib1Lq3z/PiJ3H9w6qfMeRNeodMex1zTLbUrCZbi0uoxLFKv4lP6HwI8CCKOypRW19FEbW5bl2ZPPwXeWMubgCaEnCzKNj7x4GrHpGgx26KQgzSfavxz/li3XRNInQarOA87qQTbRHpsc+s3kRsN/EVA2na5Z3Fl3SabcNexxr3vIyrHznbIycgdMjwzjpvXntVUoye1nrtFRqbqYz29lw4DFzddovEDqC1lBZ20LHw7wg+r78DNW67mitb70J54xMV50QsAzrnGQPHfbbxrBo+MeINK1VdR0Izq1viVrHdlutsyd4B94tjr+AKuMYrRO0W90zj7s1tuLdHY95p0geRG/mQBsLJG/kVJU+0DI2NaWi2yioZMry+lt0tilNdoupyDuMH20LV570rtG1/SCFh1Kdo1P8AKmPeJ7sN+1bfwdrS8ZcPR6taKvOrGK5gU5aGQdR7QQQR7D7KcsocOTMrujLgkSaE0RoCaoLwWoGojQE0IQJNATRGgY7VxxHiY18JCaSFEKzcj2BzE/Tep3TYI40SWbBZhlEbpjzNQljB6TcxxeDHc+Q6n6VKCcz3DMNhnAHkK0NNHKyzP1U8eqJ2VY762eGdVlikUo8bDIIPUYryHx5wweEeLtR0gZMMMnPAT4xMOZPocfCvWltNgDPuNYN/iQtUi4i0rUVH/UWzQOfajZH0Y/Kn9PPEsGfYuDJenWr72a9rNzwBBd6fcWkmoabMwliiVwpt5eYc5GfwsuTj8wHmaoAfNEE5qblFSWGUp4N27V7jg7WdOtbm1sbW+1DU0EsF2mVZY/8AuMRufLB8QfKs00XRdU4i1Q2WiRRtPDmGOF3CBkC8zbnx2ziongy7EpngmdiY5GUAn7oYZ28hnNXXgP0jQ+KNNuSAHl1GPYHPqMeQ/RjXltS/53B9H1HxFCq8arq37NN/v4K+t3xBoGv3MDSvZapZtjkDbMAOmR86mrzi+4n02a+sIBZ39wj2uqxog7m8gZCOZ49gJFYghh7/ADFWjt44YmsNeteJrVMxXKLDKw6LKnTP9y7f7aqNkkMsfpCrs49ZP1HtGM1ym9Nbx0BGury+izP7/n4ZVVGQN/nWv/4ctVNrr+qaSzHku7YXCA/njOD/AOLn5VkkqLb3EkQ6I5Ue4Grv2SXRsuPNInBwsrvbsfY6MP1xXp5+8MnzRxcJ7X+D0Jr1uscqToMCXIbH5vP41EE1P6mO+09z4oQ4+eP3qvmsuRoVPKOGhNdJoc0LLThpCU4FOCMim8y5FCdgjRXQaEV0VlpmiyS0o92Lic/6cRA97HH6ZpXTny2TTWNu70yU+MkoX5D/AO060yLnTY7gVsULFSMbUPNrJfoufAisS/xCTi70axmP37e65G/3Kw/YVtan/hmLbMuxFYL2y3KXXDl8wOeS9hQew5P7VfV9xRPoyK3myAKfocioW3fB/apW3fmA3G9aEWKiujsbDiOB/wDRvPsm9j9R862rgCLSLjjjS7XUbyOGZft7eJhtLKPuKT0B6kA9eXArG+6EigHYghlI6gg5Bp088ss7TvIxlZuYvnfPnnw9nlis+7x6su+o+v8AT0Gl87OjQy0se2+/hPs9k6voFjrej3Gm3kQkhmBDA+fmPI+NeY+LlPZ3xLPod39vZmNZUuI92jVs4518tvDpWo9k3a83EBg0DX50TU/uw3TnAuwBsD5Sbf7vfkHGeOdZPE3FuqarzZSaYrF7I19VfoM/GhejjY3GaFNJ5O7SS30v9fhimjcNzcUT38lnqFijQyxgJKXzIJXCowKqQFLEAkkAZBO29W3hrhqTQJbXUJL2Ga4tLiGW4ihcOkAJjYAsPxYkU7ZBw2D6pFZvbzzWqTJDK8STx91KqnAkTIPKR4jIBx7BTjTbv0a6Q7DfGQOlPxg0lHIhbZvm547eT2FPg286A7cjAfKq5nO9O+EtVGv8OWF/nLT24D/3gFW+oNMs7VmTWHgcoeUfE18OtCTXQahIvFMbU2mNKtKAKaTS1DRZFZI8GiWhApVFrHQ6OpRy2EC/ndm/b9qkbNDDyuvTxqLuW+1toB+FB8zv+9TtooaIKRuK3IrEIowpvM2zmoy91bO46EV5m7T9YjfT5dPDDvZtTeZh/Qi4B+bD5V6P1yTurJgTtivHHFNz6TxZqzZJAuWA38sVZSuSufRGq/Kaf2txuKjJcg0cMpB606mL4LLBMCN6chhUFDdHAOadpdE+NHk7BKwkySokeTIzBVA658K5cK1rK0Ui8rKcEZziowz+srq3LIhyrDqK+mu3k9ZiM7DYYA+FRlnDw3C5oTcAMCD0NRxmNdifmcDzNdk49V9iE7TcC2rN+C5mUe7mB/epe4HdzyJ+VyPrTDshsm0/s/0lXUhple4IP9bkj6YqQ1Q8uo3A/rJrMueZNmhpvgRzvXTsKBWzROfVqtDWBldT8lR73u/Wl9QPWoSV2DVao5GK0j//2Q==", "boss": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCACgAKADASIAAhEBAxEB/8QAHAAAAQUBAQEAAAAAAAAAAAAAAwIEBQYHAQAI/8QAPhAAAgEDAgQCBwUFCAMBAAAAAQIDAAQRBSEGEjFBE1EHFCJhcYGRFTJCobEjM1JiwQgWU3KSotHhF7LC8P/EABoBAAIDAQEAAAAAAAAAAAAAAAEFAAIEAwb/xAAkEQACAgIDAAIDAAMAAAAAAAAAAQIRAzEEEiEFEyJBQiNhof/aAAwDAQACEQMRAD8Ai3XamzrT902prIu9CGy89CYl3p2i0GJd6dolbYmGWzwWlhaUFpfLVyoPlrnLReWm99fWmmwNPd3EcCAE5c9cdhQbSVsii26QpsKpYkADqTsBTCfWbKHpL4h/k6H51UNc4j5sNOZJHPtJbqMco7ZHb571Cx6lfXb+zZM2eqqQW+mc1hycp/yb8XEj/bNHg1q1nOCfDHm1PwoZQ6kMp6EVnNnqZtE8eBy3L+8t5CfaHcb/AHTU/pnE0Rm5Ij+xkAZc9sjb9CDXKPMmn76jtLhY2vx8ZZitJK0pbiCeXkibJIDcvlkZxSytMoTjNXFiueOUHUkAK0krRitIK1YqCK0krRSKQRUICIpJFFIpJFAhIvHtTGZd6kpOlR8u7VghsYz0dhXenqLTaAb0+jWt0dGGWzwSlclEC7V0rVigMRliAKzrje/YTR3ME6yoU5xM6kJbgHBAU9Wz+u3nWkSSerwzSlQQsb59wxisX1LSmvuJIbO5eQ+NOiOrdBuNh8Bt+lZOTL9Gziwv05oPD2rcVMfUU8OEn99Lklvf7zVsj9CGvyIrx6jZPIDnDc6/nvWjaBp8FgBDBGqImwAFW6yyMbH6UjyZ59j0cOPjUDDJvQnxtJcq49Sn839ZAJHkcgZqb0X0E8QKsXrd7Y23JgHlZpDjfyAHetwtmXof0p0WBHQ/Sq/bJrZX64p+IwDjLh7VOB2imumeaCRuWK4t8lcjopBPstgfPfBp1oOqJrmkw3yOHLEo5/mHXI7dRWr8caInEHB+rWToHYW5mjBH409ofoR86xbgewawgvlXmEM0qyBT+F8EN/8ANMvj5tyFfyMF1LAVpBFGIpBGKcCUCVpBWjkUgigECRikEUYihkUCEi/3aYyr7VSDqcU0kXesGPYwno7bjepCJaZwDen8Q2rdHRilsWFruKUBXeWrlATxiRGQjOR09/b86zvUtIkHFekLCpM93dK2Tv8AdwWx5gDO9XrWdROk2qSpG0kkknhoFI9nbJbfyFQ/Dpa94uj1KblkFhpbzKVGBzM/IMD/AFH50v5OSLk4raGvE481COR6b8JLVuMrDhbUTayRTXd0w5vAgGSq+bHtRrf0xWqYX7GuwT2LEH/1qH+xLnVNRLMqRNPzSyyttnA2G25J6DtUNpPDur6rHqj3tgbT1JPEhdIygl3XAB5t2OWOCPw+/ZTKCl6OlLq+rf8Aw2/h3iJNd09LxbeS3Lqx5JDvsdj86h7/ANKP2ZfzWR0O8k8JyokycOOxGFPWo70VQzy2Fwly7EoxCZPaqzx1ba5p2p28tjpnrySy8rkRGZlHuXIHkMVwirlSOs4xSbZe9P8ASMmtm402bS7nT7i4tZxbtLkpKwjY8oOBvgGqZpvt6dbSnGZI1ckd9h/xV+0zhZtPvrZZIoWidIpXRTkQyEbqRuAynO67EdgetUNhHZaTYosciPGnhPzHZiO4HbuPlTP4+Sjk6y2KPkYdsfaGhoRSCKKRSGFOxABIpBFGIoZFAIIikEUYihkUAkvJHtTGZcGpWVNqj513pdj2Msi8EQjen8Q2pnCN6fxjat0dGCWwgG1dxXQKUBVzmyK4gt/GslYDJjY/7hy5/Sl8E2Fv/dm+nVSbsK0D5P3QGLAY+JzUiUDgqygg9Qe9E0iCSzOosZEMMiKVUA5BGR8O9LuTx39n2LTHfC5kXhWGW0/AGiTWl/EnjAiRNgynBFTl81tDYPzSEqq/jO1UbTpmhv5I1OBzZpxxFey3Fk0UEmGG4HmRSSUX2o9DcXFSLVwGrq1xJy4V32B2q0erW8khyeWQdwcEj+tY3wvxLxLa3PgJapIGbAboPzrTLKe9eFZrySLxgcBYxsF+Pc0JJp6KOn7ZOhktyoVsnI3NU7ioolxDbqAOUM5A7ZY4qxCfLCRsFUHOfkM1Sr66kv7qS5lwGkOcDoB2FMfjMTlPu9IUfLZVDH9a2xkRSGFGIobCnx5wEwpBFEYUgigQGRSGFENJIqBJ6Vdqjrgb1KSLtUdcDelmPY0yaBQjen0fSmcQ3p7H0rfHQvkFXpSwKStLFXKHQK6G5UkH8SEV4UiWSOKWCN3w88ohiXqXc5OAPgCfgKElaoMJNSTRTTdJBqylm9lwRmntxYLclHhupoyBg8vKR9CKi+KEhN8Z7MqIpMSxgdMMM7fWj6FrUYYJLgOOzV57LCnaPWYslJJli02yltuUHWbhD1A9TjJ+tWaG0cwc8upSyEbj9miZ+OBTfS9UgZBzeH08hRL27h5crjJ7DuazOLNDyXtHXvfAsbkZ3Kci/E7VXyKe30U1u4gnKhwiylA2SoYZGfz/ADpoa9FwcX14lf7PK/I5vszOtIEwobUVqG1azCCYUMiisKGajCININLNJNAJYZRtUbc9ak5ehqMuetK8exrk0Di609j6Uzi608jGR0phDQvnsMppYqK1DiDTtKU+sXC84/AvtNVR1j0nyKrJYQrEMfffdv8AgV1UGylF31fWLTQ7U3N3IFUbKv4nPkBVJ0vjk3vpJ0CaZcW8PjBI87KzxMoPx3qh6jq1zq0vjzXLXB68/NnJprY3BtdXtL5jgQTK5PkAd/yzV3GkXjGjVOJtLk8V5bNeeIkkwjqv+X3e76VUiJHb9m5DKeh2Kn+lapHp5ukV+oYZB8xUdxLo2i6fpk2qavmNIQAJItpWY/dRfMnyO3U9qW5+L2faGxlx+ZS65PUVPRxq8sgRZ3x51qXB2gXFyytNK8pUgtK33Y/h5n3VUvRxrmg6lqcdpfRXNtHJyrDJI6hGc9EcjcZ6A9CdjjIrcYIY7aMRxRqiLsFUYArHDhz7Xk8NWXnQUeuL3/Zl/pYu00Pi7RZoMKlxp7QyKTsRHJ7Of9ZqNstTt9RU+C3tr95D1H/IqP8ATte+Lxlptopybaw5j7i8hP6KKo8F3LFIJEYqw7g4p9iinBCPIrZp7UNqqOn8ZygATFLhP4s7/UVPWuu2N4AFlEbH8L7fnUcGjk4tDw0NqIdxnrSDVAAzST1pbUg0CFglO1Rlwd6dzTjHWoy4mBbrSXFP0dZI+BI3C+0TgDcmqTxHxzNLM9pZOYYlyGKndvnVh1y+Fno9xLkBiOUVjxnMkvic34yp+dO8NdbYtkvSRnuZJmJLE5ppLhQWYgDvmlFvfSG5ZUZG6MMGuzdlRC2scbmRFAc9SNs0SMcrgjr2+NctZDJHyv8AfQ8jfEd/6107MD76AT6S4chij0qwkXezuoUkt2/wyy5MR+Bzy+7btVI9OmhahcWNpexO5tLPmbwV6Mx6sffjYe7PnV39DV0upcDW0TgObSV7cg77A8y/kw+ld9Ml/FpfBV0xUGWYrDHnszbZ+QzWW/yo6foxjgjQJeMpU0O2m8Jpld5XAP7NFXO/zKj519FcGajqPqH2Tr4xrFgoSR+11H0WZT3z0byYe+sG9HusHh3jSyu8lYJCkcvlyMAh+mx+VfTZiVjzMq86ggNjceeD8qOe7pggfOfpanWX0kX3tAlLeJT8cVTpQkn7N8MDvyt0NTfHtz656QNenByFuPCB9yqBUKwDbEAitEPIpFHsWoCqOUYH6URJCvQmg5xnfNd5/I71ewE5pfEM1lkO3PH/AAsauQYOqspyrAEfCsskl5eUZ99aDw/ei90qFs+0nsH5dKpP1WUkiRahtSzSTXMoAk1HOd6B6xzmo3xSTRY3OaTY8dMc5MlohuP9Q8HT4rcHdvaNZvDKSZE7sMj4jcVZuPrwvqXh52QAVWZIiFEyflTpKkkL9seQ3CyoCKIrYOM1DQ3HJMyg+znIqQSTJBqylYKC8xgulfokvsN/m7H+lOmprIomjZDtkdfI+dEtpjNCC2zqeVh7x1o2A2z+z5rOLjU9JZv3kaXKD3qeVvyZfpT3+0RIfsrSrcHZ7hnI88L/AN1nHot1waFxppk7tyxPL4Eh/lk9n9SD8qv39oZm8bRYyf8AFJH0FcWv8iZZaM1tCRED+IJsa+rLO9WbR7e+J9l7ZJifigJr5StHHKB51u9/r/2X6GU1AthvspY097FeQfnVs6uiQZgcl4dRvby9bc3NxJN/qYkflXM4yab26iOBE8gBRDJuB2G5roioQnlFCMmKHJKMHcU1nn5VO9QgqSfnc7+7/wDflV14FusrLAT1HMPiKzy2fxTnt1q18HzmHU498Atg/A0V6CRoZpJrppJriciuCjQnDDNAHWlNNHDDJLK3KiIWY+7FYMauSQwl4jPOJ5Rc6lI/mxpjb5jHI4yjDY1zUdQW6u5JFT2S2wr0c8ci8pyCKZurMxD3QEN6QDsdxT2CXIGTTDVDy3KMDneiwSEYrjF+lmiWjevBvAuA/wCCX2W9x7H+lAhfOKO6iaJo26EYrqVH9u5jlBB5T2Pka0v0ta5/eGw4U1HO9xZNI48myA3+4GsnsZzLHiT97GeVvefP51O3+syXlhpdlJnltBMEP8rMrY+vN9alW0yB7d8AVduMuIT/AOLOGtIB9q5chh/LG7H9eWqDE+B3pF7q76n6rbNnw9PWSNfiz8x/pRkroCO84x12FDEobcHc70F5ACFz16/CumXbqagRTu3bOPhio/UJ/ChJJ3JwKcs9Q2sy7wJ5uSfkP+6EnSIkSOngBQds1P6HceBfRnpuKq9oJCg8M1K208kDq77EGjBkaNgDhlDDoRmuE0x0W+W/0yGZTnblPxFPCapJUzjQHWOGLvSla4RWuLTr4qjJQfzDt8elU/ifxptMNtbqS0xwSP4RW9afA1tAElcO3c+dZt6WuEr1rFbvQEEULMfXI4omZlXrzKFBIXrzADbY9M0k4HLTmlkPQc3hdYuWPRiq2ot5Cj4JHWlS+r48mr0mi38IE0dxDOhGQUPUVxSJEKyxBXHcdDTxsTFf1Q/tAc5waVE1I1JSZuRQSScADua9GT0OxHUGuCf5Mt+iRgfpT2Ns9ai43IxTyGWuyZUXcZtJluh9w+zIPd5/KpUHxLbI35CGB91NECzIUYZBGCK5pjm3lawm7AmMn8SeXyorwhImdYIGlY7KpNNbHKWwd/vPl2PvO9AvWLLHad3bDfAdacMc4jHbc1awHgxJLHvSS+e5rzUJmxQILLYFQuruWuoF8lJ+p/6qTySNzUNq/OmoIWVlBjUqT+Ib7j55+lc8j8LRJHTbtYsBjU7CYroDLAZ71WbNY2XL9POpG1nQnks4mmP8RblUfM1aMgNGk8Ic9kslux5opBzxnsCOoqxFs1QuGNRu9NmBuZLVrVvvJ4h5k942q66ZqFnrNx4NpK0mDhnEbci47FsYz7utTNJRXZ+IrHHKcusVbP/Z", "phone": "data:image/jpeg;base64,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", "mom": "data:image/jpeg;base64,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", "husband": "data:image/jpeg;base64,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", "ticket": "data:image/jpeg;base64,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"};
+
+  document.getElementById("hdrMentorAva").src = AVATARS.mentor;
+
+  // 16 EXACT STUDY CARDS
+  const CARDS = [
+    {
+      id: 1,
+      topicIdx: 0,
+      front: "Что считается персональными данными пассажира?",
+      back: "Любая информация, по которой можно узнать конкретного человека: ФИО, дата рождения, паспорт или свидетельство о рождении, телефон, электронная почта, номер карты «РЖД Бонус», а также сведения о том, на какой поезд и в какой вагон он купил билет.",
+      ref: "Политика АО «ФПК» № 509, п. 6.11"
+    },
+    {
+      id: 2,
+      topicIdx: 0,
+      front: "Кто в АО «ФПК» имеет право работать с данными пассажиров?",
+      back: "Только те сотрудники, которым это официально поручено и нужно для выполнения рабочих обязанностей. Искать в базе знакомых или смотреть чужие поездки из личного интереса строго запрещено.",
+      ref: "Политика АО «ФПК» № 509, п. 11"
+    },
+    {
+      id: 3,
+      topicIdx: 1,
+      front: "Можно ли спросить у пассажира лишние сведения — например, где он работает или чем болеет?",
+      back: "Нет. Работает правило разумного минимума: кассир берёт только те данные, которые реально нужны для оформления конкретного билета. Сведения о здоровье относятся к особой категории данных — запрашивать их без законного повода нельзя.",
+      ref: "Политика АО «ФПК» № 509, п. 7.3, 6.17, 13"
+    },
+    {
+      id: 4,
+      topicIdx: 1,
+      front: "Законно ли вносить в систему данные школьной справки или справки об инвалидности?",
+      back: "Да, если пассажир оформляет билет со скидкой. Справка подтверждает право на льготу, поэтому обработка этих сведений нужна для оформления поездки.",
+      ref: "Политика АО «ФПК» № 509, п. 7.2, 9.4"
+    },
+    {
+      id: 5,
+      topicIdx: 2,
+      front: "Можно ли сказать мужу, маме или начальнику пассажира, каким поездом он уехал?",
+      back: "Нет. Сведения о билетах и поездках — конфиденциальная информация. Ни родственникам, ни работодателю сообщать её нельзя. Исключение — если у человека есть письменное согласие (нотариальная доверенность) от самого пассажира.",
+      ref: "Политика АО «ФПК» № 509, п. 6.6, 16"
+    },
+    {
+      id: 6,
+      topicIdx: 2,
+      front: "Кому компания всё-таки может передать данные пассажира без его согласия?",
+      back: "Государственным органам (например, полиции, суду или службе транспортной безопасности) — в случаях и порядке, которые прямо установлены законом.",
+      ref: "Политика АО «ФПК» № 509, п. 16–17"
+    },
+    {
+      id: 7,
+      topicIdx: 3,
+      front: "Пассажир отказывается от рекламных рассылок. Можно ли не продать ему электронный билет?",
+      back: "Нет. Согласие на рекламу всегда добровольное и оформляется отдельно. Пассажир имеет полное право отказаться от рассылок и при этом спокойно получить билет на почту.",
+      ref: "Политика АО «ФПК» № 509, п. 15, 24.5"
+    },
+    {
+      id: 8,
+      topicIdx: 3,
+      front: "Что делать, если в билете случайно перепутали цифры в серии паспорта?",
+      back: "Уточнить данные и исправить ошибку по правилам переоформления. Компания обязана следить за точностью личных данных и исправлять их по обращению пассажира.",
+      ref: "Политика АО «ФПК» № 509, п. 7.5, 24.3"
+    },
+    {
+      id: 9,
+      topicIdx: 4,
+      front: "Можно ли оформить билет другу по фотографии его паспорта в телефоне?",
+      back: "Купить билет в кассе по реквизитам с фото можно. Но нужно обязательно предупредить: на посадку в поезд друг обязан прийти строго с оригиналом паспорта — по фото в вагон не пустят.",
+      ref: "Политика АО «ФПК» № 509, п. 7.5"
+    },
+    {
+      id: 10,
+      topicIdx: 4,
+      front: "Подойдёт ли для покупки билета и посадки временная справка из МВД при смене фамилии?",
+      back: "Да. Временное удостоверение личности гражданина РФ (форма № 2П), которое выдают на время замены паспорта, — официальный документ. По нему можно и оформить билет, и сесть в поезд.",
+      ref: "Политика АО «ФПК» № 509, п. 7.5"
+    },
+    {
+      id: 11,
+      topicIdx: 5,
+      front: "На стойке у кассы остался листок, где пассажир записал свой паспорт и телефон. Что с ним сделать?",
+      back: "Сразу забрать и уничтожить (порвать или отправить в шредер). Обычный бумажный черновик с записями — это материальный носитель персональных данных, его нельзя оставлять на виду или использовать для заметок.",
+      ref: "Политика АО «ФПК» № 509, п. 6.7, 6.19, 23"
+    },
+    {
+      id: 12,
+      topicIdx: 5,
+      front: "Пассажир забыл паспорт у кассы. Сосед по очереди просит посмотреть прописку, чтобы «отнести домой». Как поступить?",
+      back: "Никому не давать паспорт в руки и не показывать страницы. Кассир обязан защищать чужие документы от посторонних: убрать паспорт в безопасное место и передать только самому владельцу либо сотрудникам полиции/вокзала по акту.",
+      ref: "Политика АО «ФПК» № 509, п. 14.1"
+    },
+    {
+      id: 13,
+      topicIdx: 5,
+      front: "Почему посторонним (включая знакомых) нельзя заходить в помещение билетных касс?",
+      back: "На мониторах кассиров открыта рабочая система с паспортными данными пассажиров. Вход в кассу закрыт, чтобы защитить эти сведения от случайного или постороннего доступа.",
+      ref: "Политика АО «ФПК» № 509, п. 11, 14.1"
+    },
+    {
+      id: 14,
+      topicIdx: 5,
+      front: "Можно ли скопировать рабочие списки пассажиров на свою флешку, чтобы доделать отчёт дома?",
+      back: "Категорически нет. Копировать и выносить базы с персональными данными за пределы защищённой рабочей системы запрещено — это нарушение безопасности и риск утечки.",
+      ref: "Политика АО «ФПК» № 509, п. 14.1"
+    },
+    {
+      id: 15,
+      topicIdx: 3,
+      front: "Может ли пассажир попросить удалить его данные из программы «РЖД Бонус»?",
+      back: "Да. Каждый человек вправе в любой момент отозвать согласие и потребовать прекратить обработку своих данных в программе лояльности, направив обращение в АО «ФПК».",
+      ref: "Политика АО «ФПК» № 509, п. 23.2, 24.6"
+    },
+    {
+      id: 16,
+      topicIdx: 6,
+      front: "Как отличить настоящее письмо от АО «ФПК» от письма мошенников?",
+      back: "Официальная переписка компании ведётся только с двух почтовых доменов: @fpc.ru и @rzd-bonus.ru. Если письмо о возврате билета пришло с другого похожего адреса — это мошенники.",
+      ref: "Политика АО «ФПК» № 509, п. 14.1, разд. VII"
+    }
+  ];
+
+  // 15 EXACT TEST QUESTIONS WITH 3D AVATARS
+  const TESTS = [
+    {
+      id: 1,
+      topicIdx: 2,
+      title: "Чужой билет для жены",
+      avatarKey: "husband",
+      charName: "Мужчина у окна кассы",
+      time: "09:12",
+      question: "К окну кассы подходит мужчина, показывает свой паспорт и просит: «Скажите, на какой поезд и в какой вагон взяла билет моя жена? Она не отвечает на звонки, а мне нужно её встретить». Как правильно поступить?",
+      options: [
+        "Назвать номер поезда и вагона, ведь он предъявил паспорт со штампом о браке.",
+        "Позвонить жене со служебного телефона кассы и уточнить, можно ли сказать мужу.",
+        "Вежливо отказать: сведения о поездке — это личные данные пассажира, без нотариальной доверенности от жены сообщать их нельзя."
+      ],
+      correctIdx: 2,
+      explanation: "По Политике АО «ФПК» (п. 6.6 и п. 16) личные данные пассажиров нельзя раскрывать третьим лицам без их согласия или нотариальной доверенности, даже мужу или родителям."
+    },
+    {
+      id: 2,
+      topicIdx: 2,
+      title: "Запрос от начальника",
+      avatarKey: "boss",
+      charName: "Руководитель фирмы",
+      time: "09:18",
+      question: "В кассу обращается мужчина в деловом костюме, показывает удостоверение руководителя фирмы и спрашивает: «Уехал ли сегодня наш сотрудник Иванов в командировку? Нам нужно закрыть табель». Что ответить?",
+      options: [
+        "Подсказать, если он назовёт дату рождения и серию паспорта сотрудника.",
+        "Отказать: информацию о поездках человека нельзя передавать посторонним лицам, включая работодателя, без его согласия или официального запроса госорганов.",
+        "Распечатать дубликат билета сотрудника, чтобы начальник отчитался в бухгалтерии."
+      ],
+      correctIdx: 1,
+      explanation: "Работодатель — такое же третье лицо. Без письменного согласия самого пассажира сведения о его поездках выдаются только по официальным запросам государственных органов (Политика АО «ФПК» № 509, п. 16–17)."
+    },
+    {
+      id: 3,
+      topicIdx: 4,
+      title: "Покупка билета по фото паспорта в телефоне",
+      avatarKey: "phone",
+      charName: "Пассажир со смартфоном",
+      time: "09:34",
+      question: "Пассажир хочет купить билет своему другу и протягивает кассиру экран смартфона, где открыта фотография паспорта друга. Как действовать?",
+      options: [
+        "Оформить билет по данным с фото можно, но обязательно предупредить: на посадку в поезд друг должен взять оригинал паспорта.",
+        "Отказать в продаже, потому что для покупки билета в кассе всегда нужен бумажный оригинал паспорта того, кто поедет.",
+        "Сфотографировать экран телефона пассажира на свой смартфон, чтобы не ошибиться при вводе цифр."
+      ],
+      correctIdx: 0,
+      explanation: "Ввести реквизиты для оформления билета можно со слов или по фото, но для посадки в поезд пассажир обязан предъявить оригинал документа, удостоверяющего личность (Политика АО «ФПК» № 509, п. 7.5)."
+    },
+    {
+      id: 4,
+      topicIdx: 5,
+      title: "Черновик на стойке у окна",
+      avatarKey: "ticket",
+      charName: "Ситуация у окна кассы",
+      time: "09:47",
+      question: "Перед тем как подойти к кассе, пассажир написал на листочке свою фамилию, серию паспорта и телефон, чтобы не диктовать вслух. После покупки билета он ушёл, а листок остался лежать на подоконнике у окна кассы. Что нужно сделать?",
+      options: [
+        "Оставить лежать — вдруг пассажир вернётся за своим листком.",
+        "Перевернуть листок чистой стороной вверх и использовать для своих заметок.",
+        "Сразу забрать листок и уничтожить (порвать или отправить в шредер), чтобы данные не увидели другие люди."
+      ],
+      correctIdx: 2,
+      explanation: "Бумажный листок с ФИО, паспортом и телефоном — это материальный носитель персональных данных (п. 6.7). Чтобы данные не попали в чужие руки, его нужно сразу уничтожить (Политика АО «ФПК» № 509, п. 6.19, п. 23)."
+    },
+    {
+      id: 5,
+      topicIdx: 1,
+      title: "Лишний вопрос при оформлении обычного билета",
+      avatarKey: "ticket",
+      charName: "Пассажир у кассы",
+      time: "09:05",
+      question: "Взрослый пассажир покупает обычный билет без льгот и подаёт паспорт. Кассир заодно спрашивает: «Где вы работаете и какая у вас группа инвалидности?» Нарушает ли кассир правила?",
+      options: [
+        "Не нарушает, кассир имеет право уточнять любую информацию о пассажире.",
+        "Нарушает: нельзя спрашивать лишние сведения, которые не нужны для оформления конкретного билета (тем более данные о здоровье).",
+        "Нарушает только в том случае, если за пассажиром стоит очередь."
+      ],
+      correctIdx: 1,
+      explanation: "Действует принцип минимизации: собираются только те данные, которые реально нужны для конкретной цели — оформления обычного билета (п. 7.3). Сведения о здоровье относятся к специальной категории данных, запрашивать их без основания нельзя (п. 6.17, п. 13)."
+    },
+    {
+      id: 6,
+      topicIdx: 4,
+      title: "Смена фамилии после свадьбы",
+      avatarKey: "mom",
+      charName: "Пассажирка со справкой МВД",
+      time: "09:39",
+      question: "Девушка вышла замуж, сдала старый паспорт на замену и показывает в кассе временное удостоверение личности из МВД (форма № 2П), чтобы купить билет на новую фамилию. Как поступить?",
+      options: [
+        "Отказать: билеты продаются только по постоянному паспорту или загранпаспорту.",
+        "Оформить билет по временному удостоверению личности — это официальный документ, по нему можно и купить билет, и сесть в поезд.",
+        "Оформить билет на старую фамилию по копии свидетельства о браке."
+      ],
+      correctIdx: 1,
+      explanation: "Временное удостоверение личности гражданина РФ (форма № 2П) на период замены паспорта является действующим документом, удостоверяющим личность (Политика АО «ФПК» № 509, п. 7.5)."
+    },
+    {
+      id: 7,
+      topicIdx: 1,
+      title: "Скидка школьнику",
+      avatarKey: "mom",
+      charName: "Мама со школьником",
+      time: "09:09",
+      question: "Мама покупает билет 11-летнему сыну со школьной скидкой. Кроме свидетельства о рождении она даёт справку из школы, где указаны ФИО ребёнка, класс и номер школы. Законно ли кассир вносит данные этой справки в систему?",
+      options: [
+        "Да, эти сведения нужны для подтверждения права на льготный тариф.",
+        "Нет, справку нужно просто посмотреть и сразу вернуть, никуда не записывая.",
+        "Вносить данные справки можно только если ребёнок едет без родителей."
+      ],
+      correctIdx: 0,
+      explanation: "Обработка данных справки из школы законна, так как она необходима для предоставления льготы по договору перевозки (Политика АО «ФПК» № 509, п. 7.2, п. 9.4)."
+    },
+    {
+      id: 8,
+      topicIdx: 3,
+      title: "Телефон и почта для электронного билета",
+      avatarKey: "phone",
+      charName: "Покупатель электронного билета",
+      time: "09:22",
+      question: "Пассажир оформляет билет и просит прислать чек и копию билета на электронную почту, но при этом отказывается подписываться на рекламные рассылки компании. Как поступить?",
+      options: [
+        "Сказать, что без согласия на рекламу электронный билет оформить не получится.",
+        "Оформить билет и отправить его на почту — пассажир вправе согласиться на обработку данных для поездки и отказаться от рекламы.",
+        "Записать почту пассажира в общую тетрадь на столе, чтобы потом присылать ему акции."
+      ],
+      correctIdx: 1,
+      explanation: "Согласие на рекламу всегда оформляется отдельно и является добровольным (п. 15, п. 24.5). Отказ от рассылок не может быть причиной отказа в продаже электронного билета."
+    },
+    {
+      id: 9,
+      topicIdx: 3,
+      title: "Ошибка в серии паспорта",
+      avatarKey: "ticket",
+      charName: "Вернувшийся пассажир",
+      time: "09:26",
+      question: "Пассажир отойдя от кассы заметил, что в билете перепутаны две цифры в серии паспорта, и вернулся исправить. Обязан ли кассир внести изменения?",
+      options: [
+        "Нет, если билет уже распечатан, менять данные запрещено.",
+        "Да, кассир должен уточнить и исправить неточные личные данные пассажира по установленным правилам переоформления.",
+        "Нужно посоветовать пассажиру аккуратно исправить цифры ручкой прямо на бланке билета."
+      ],
+      correctIdx: 1,
+      explanation: "Компания обязана обеспечивать точность персональных данных и исправлять их, если пассажир сообщил об ошибке (Политика АО «ФПК» № 509, п. 7.5, п. 24.3)."
+    },
+    {
+      id: 10,
+      topicIdx: 5,
+      title: "Проход в помещение кассы",
+      avatarKey: "phone",
+      charName: "Знакомый в зале вокзала",
+      time: "09:51",
+      question: "Знакомый студентки-практикантки пришёл на вокзал и просит: «Пусти меня на минутку внутрь кассового зала, я только телефон на зарядку поставлю». Как ответить?",
+      options: [
+        "Пустить на 5 минут, если рядом нет заведующей кассами.",
+        "Отказать: в помещение касс посторонним входить строго запрещено, потому что на мониторах открыта база с паспортными данными пассажиров.",
+        "Пустить, но попросить отвернуться от компьютеров."
+      ],
+      correctIdx: 1,
+      explanation: "Доступ к системам с персональными данными имеют только уполномоченные работники (п. 11, п. 14.1). Посторонним в кассовое помещение входить нельзя."
+    },
+    {
+      id: 11,
+      topicIdx: 3,
+      title: "Просьба удалить данные из «РЖД Бонус»",
+      avatarKey: "boss",
+      charName: "Участник «РЖД Бонус»",
+      time: "09:30",
+      question: "Пассажир после поездки спрашивает у кассира: «Я больше не хочу участвовать в программе „РЖД Бонус“, можно ли удалить мои личные данные из вашей базы?» Что ответить?",
+      options: [
+        "Нет, если человек хотя бы раз купил билет, его данные хранятся пожизненно без права удаления.",
+        "Да, каждый человек вправе отозвать согласие и потребовать удалить свои данные из программы лояльности, подав заявление в АО «ФПК».",
+        "Удалить данные можно только через суд."
+      ],
+      correctIdx: 1,
+      explanation: "Человек имеет полное право отозвать согласие и потребовать прекратить обработку своих данных в программе лояльности (Политика АО «ФПК» № 509, п. 23.2, п. 24.6)."
+    },
+    {
+      id: 12,
+      topicIdx: 0,
+      title: "Разговор по телефону на рабочем месте",
+      avatarKey: "phone",
+      charName: "Звонок знакомого",
+      time: "09:02",
+      question: "Во время оформления билета кассиру звонит знакомый и спрашивает, кто из общих друзей сегодня уезжает вечерним поездом. Как поступить?",
+      options: [
+        "Посмотреть по базе и быстро шепнуть фамилию в трубку, пока никто не слышит.",
+        "Отказать: работникам запрещено искать в системе и рассказывать кому-либо информацию о пассажирах в личных целях.",
+        "Сказать только номер вагона, не называя фамилию."
+      ],
+      correctIdx: 1,
+      explanation: "Сотрудники имеют право работать с личными данными пассажиров только для выполнения своих должностных обязанностей (Политика АО «ФПК» № 509, п. 11)."
+    },
+    {
+      id: 13,
+      topicIdx: 5,
+      title: "Забытый паспорт у окна кассы",
+      avatarKey: "husband",
+      charName: "Сосед по очереди",
+      time: "09:56",
+      question: "Пассажир забрал билет и ушёл, забыв свой паспорт в лотке у окна кассы. Кассир убирает паспорт в сейф/ящик до возвращения владельца. Кто-то из очереди просит: «Дайте я посмотрю прописку, вдруг мы соседи, я сам ему занесу». Как поступить?",
+      options: [
+        "Отдать паспорт человеку из очереди, чтобы он помог.",
+        "Никому не давать паспорт в руки и не показывать страницы — это чужой документ, передать его можно только самому владельцу или сотрудникам полиции/вокзала по акту.",
+        "Сфотографировать главную страницу паспорта и выложить объявление в местный чат вокзала."
+      ],
+      correctIdx: 1,
+      explanation: "Кассир обязан защищать чужие документы от случайного доступа посторонних лиц (Политика АО «ФПК» № 509, п. 14.1)."
+    },
+    {
+      id: 14,
+      topicIdx: 6,
+      title: "Письмо о возврате билета со странного адреса",
+      avatarKey: "phone",
+      charName: "Пассажир с письмом на экране",
+      time: "10:08",
+      question: "Пассажир показывает экран телефона у кассы: «Мне пришло письмо с адреса vozvrat@fpc-bilet-online.ru, просят ввести данные банковской карты, чтобы вернуть деньги за билет. Это от вас?» Что ответить?",
+      options: [
+        "Да, скорее всего это служба поддержки сайта, можно вводить данные.",
+        "Нет, это мошенники: официальные письма от АО «ФПК» приходят только с доменов @fpc.ru и @rzd-bonus.ru.",
+        "Посоветовать сначала перевести туда 100 рублей для проверки."
+      ],
+      correctIdx: 1,
+      explanation: "Официальная переписка АО «ФПК» ведётся только с корпоративных доменов @fpc.ru и @rzd-bonus.ru (Политика АО «ФПК» № 509, п. 14.1, разд. VII)."
+    },
+    {
+      id: 15,
+      topicIdx: 5,
+      title: "Хранение рабочих записей на флешке",
+      avatarKey: "boss",
+      charName: "Рабочий вопрос",
+      time: "10:02",
+      question: "Можно ли работнику кассы скопировать списки пассажиров или базу с их телефонами на свою личную флешку, чтобы доделать отчёт дома?",
+      options: [
+        "Можно, если на флешке стоит пароль.",
+        "Категорически нельзя: выносить базы с персональными данными пассажиров за пределы защищённой рабочей системы запрещено.",
+        "Можно, если на следующий день удалить файл с флешки."
+      ],
+      correctIdx: 1,
+      explanation: "Копирование и вынос персональных данных на личные носители нарушает требования информационной безопасности и защиты данных от утечки (Политика АО «ФПК» № 509, п. 14.1)."
+    }
+  ];
+
+  // 7 THEMATIC PORTIONS
+  const MODULES = [
+    {
+      idx: 0,
+      short: "1. Доступ к ПДн",
+      title: "Тема 1. Что такое ПДн и кто имеет к ним доступ",
+      mentorTip: "Сначала разберёмся, какие сведения о пассажире считаются персональными и кому вообще разрешено открывать базу.",
+      cardIds: [1, 2],
+      testIds: [12]
+    },
+    {
+      idx: 1,
+      short: "2. Сбор и льготы",
+      title: "Тема 2. Правило минимума и справки на льготу",
+      mentorTip: "Лишних вопросов пассажиру не задаём, но документы, дающие право на льготу, оформляем по правилам.",
+      cardIds: [3, 4],
+      testIds: [5, 7]
+    },
+    {
+      idx: 2,
+      short: "3. Третьи лица",
+      title: "Тема 3. Родственники, начальники и госорганы",
+      mentorTip: "Ни мужу, ни руководителю компании данные о поездке не сообщаем — только по закону или доверенности.",
+      cardIds: [5, 6],
+      testIds: [1, 2]
+    },
+    {
+      idx: 3,
+      short: "4. Права пассажира",
+      title: "Тема 4. Отказ от рекламы, исправление ошибок и удаление",
+      mentorTip: "Пассажир сам решает, получать ли рассылки, и вправе исправить ошибку в билете или отозвать согласие.",
+      cardIds: [7, 8, 15],
+      testIds: [8, 9, 11]
+    },
+    {
+      idx: 4,
+      short: "5. Документы",
+      title: "Тема 5. Фото паспорта в телефоне и форма № 2П",
+      mentorTip: "Посмотри карточки про оформление по фото паспорта и про временное удостоверение личности из МВД.",
+      cardIds: [9, 10],
+      testIds: [3, 6]
+    },
+    {
+      idx: 5,
+      short: "6. Безопасность",
+      title: "Тема 6. Черновики, забытые паспорта и режим касс",
+      mentorTip: "Самый объёмный блок: защита бумажных записей, забытых документов, закрытой зоны касс и рабочих баз.",
+      cardIds: [11, 12, 13, 14],
+      testIds: [4, 10, 13, 15]
+    },
+    {
+      idx: 6,
+      short: "7. Почта и фейки",
+      title: "Тема 7. Официальные домены АО «ФПК»",
+      mentorTip: "Финальная тема: проверяем, с каких адресов компания на самом деле присылает письма пассажирам.",
+      cardIds: [16],
+      testIds: [14]
+    }
+  ];
+
+  const LETTERS = ["А", "Б", "В"];
+  let timers = [];
+
+  function clearTimers() {
+    timers.forEach(t => clearTimeout(t));
+    timers = [];
+  }
+
+  let state = createInitialState("");
+
+  function createInitialState(savedName) {
+    return {
+      step: "intro", // intro | study | test | final
+      studentName: savedName || "",
+      modIdx: 0,
+      cardCursor: 0,
+      isFlipped: false,
+      testCursor: 0,
+      score: 100,
+      streak: 0,
+      viewedCards: {},
+      flippedCards: {},
+      shuffledOrders: {},
+      testStatus: {},
+      mistakes: []
+    };
+  }
+
+  function getShuffledOrder(testId, len) {
+    if (!state.shuffledOrders[testId]) {
+      const arr = Array.from({ length: len }, (_, i) => i);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      state.shuffledOrders[testId] = arr;
+    }
+    return state.shuffledOrders[testId];
+  }
+
+  // DOM refs
+  const appScreen = document.getElementById("appScreen");
+  const storiesBar = document.getElementById("storiesBar");
+  const levelsStrip = document.getElementById("levelsStrip");
+  const hudTitle = document.getElementById("hudTitle");
+  const hudStatus = document.getElementById("hudStatus");
+  const streakVal = document.getElementById("streakVal");
+  const scoreVal = document.getElementById("scoreVal");
+  const scorePill = document.getElementById("scorePill");
+  const baseCount = document.getElementById("baseCount");
+  const baseModal = document.getElementById("baseModal");
+  const baseList = document.getElementById("baseList");
+
+  document.getElementById("openBaseBtn").addEventListener("click", openBaseModal);
+  document.getElementById("closeBaseBtn").addEventListener("click", closeBaseModal);
+  baseModal.addEventListener("click", (e) => {
+    if (e.target === baseModal) closeBaseModal();
+  });
+
+  function setMentorStatus(isTyping) {
+    if (isTyping) {
+      hudStatus.className = "tg-peer-status typing";
+      hudStatus.innerHTML = `печатает<span class="hdr-typing-dots"><span></span><span></span><span></span></span>`;
+    } else {
+      hudStatus.className = "tg-peer-status";
+      hudStatus.textContent = "в сети";
+    }
+  }
+
+  function openBaseModal() {
+    baseList.innerHTML = CARDS.map(card => {
+      const isViewed = Boolean(state.viewedCards[card.id]);
+      const tagHtml = isViewed
+        ? `<span class="tag-pill tag-viewed">✓ Просмотрено</span>`
+        : `<span class="tag-pill tag-new">Не открыта</span>`;
+      return `
+        <div class="base-item">
+          <div class="base-item-title">
+            <span>Карточка ${card.id}. ${card.front}</span>
+            ${tagHtml}
+          </div>
+          <div style="color:#374151; margin-bottom:4px;">${card.back}</div>
+          <div style="font-size:11.5px; color:var(--muted);">${card.ref}</div>
+        </div>
+      `;
+    }).join("");
+    baseModal.classList.add("open");
+  }
+
+  function closeBaseModal() {
+    baseModal.classList.remove("open");
+  }
+
+  function updateHUD() {
+    const isIntro = state.step === "intro";
+    storiesBar.style.display = isIntro ? "none" : "grid";
+    levelsStrip.style.display = isIntro ? "none" : "flex";
+    document.querySelector(".tg-hud-right").style.display = isIntro ? "none" : "flex";
+    document.querySelector(".online-dot").style.display = isIntro ? "none" : "block";
+
+    storiesBar.innerHTML = "";
+    MODULES.forEach((_, idx) => {
+      const seg = document.createElement("div");
+      seg.className = "story-seg";
+      if (state.step === "final" || idx < state.modIdx) seg.classList.add("done");
+      else if ((state.step === "study" || state.step === "test") && idx === state.modIdx) seg.classList.add("active");
+      storiesBar.appendChild(seg);
+    });
+
+    levelsStrip.innerHTML = MODULES.map((m, idx) => {
+      let cls = "level-chip";
+      let prefix = "";
+      if (state.step === "final" || idx < state.modIdx) {
+        cls += " done";
+        prefix = "✓ ";
+      } else if ((state.step === "study" || state.step === "test") && idx === state.modIdx) {
+        cls += " active";
+        prefix = state.step === "study" ? "🗂️ " : "💬 ";
+      }
+      return `<div class="${cls}">${prefix}${m.short}</div>`;
+    }).join("");
+
+    const activeChip = levelsStrip.querySelector(".level-chip.active");
+    if (activeChip) {
+      activeChip.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+
+    if (state.step === "intro") {
+      hudTitle.textContent = "Наставник · ФПК";
+    } else if (state.step === "study") {
+      hudTitle.textContent = state.studentName ? `${state.studentName} · Карточки` : "Наставник · Карточки";
+    } else if (state.step === "test") {
+      hudTitle.textContent = state.studentName ? `${state.studentName} · Чат смены` : "Наставник · Чат смены";
+    } else {
+      hudTitle.textContent = state.studentName ? `Итоги · ${state.studentName}` : "Итоги смены";
+    }
+
+    streakVal.textContent = state.streak;
+    scoreVal.textContent = state.score + "%";
+    scorePill.classList.remove("score-ok", "score-warn", "score-danger");
+    if (state.score < 65) scorePill.classList.add("score-danger");
+    else if (state.score < 85) scorePill.classList.add("score-warn");
+    else scorePill.classList.add("score-ok");
+
+    baseCount.textContent = Object.keys(state.viewedCards).length;
+  }
+
+  function renderIntro() {
+    clearTimers();
+    setMentorStatus(false);
+    appScreen.classList.remove("chat-mode");
+    updateHUD();
+
+    appScreen.innerHTML = `
+      <div class="bento-card bento-hero">
+        <span class="badge-tag">🚉 АО «ФПК» · Смена в клиентской зоне</span>
+        <h1>Смена стажёра: Защита данных пассажиров</h1>
+        <p style="margin:0; color:#D1D5DB; font-size:14.5px; position:relative; z-index:1;">
+          Практический симулятор. Карточки по темам и проверка на реальных ситуациях у касс.
+        </p>
+      </div>
+
+      <div class="mentor-inline-card">
+        <img class="mentor-inline-ava" src="${AVATARS.mentor}" alt="Наставник">
+        <div>
+          <div class="mentor-inline-label">Наставник</div>
+          <div class="mentor-inline-text">
+            «Доброе утро! Сегодня дежуришь в клиентской зоне: помогай пассажирам подготовить документы, лови фишинговые ссылки и не допускай утечки данных. Я рядом и подскажу, если что-то пойдёт не так!»
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-strip">7 тем · 16 карточек · 15 ситуаций</div>
+
+      <div class="bento-card">
+        <label class="input-label" for="studentNameInput">Фамилия и имя стажёра (по желанию)</label>
+        <input id="studentNameInput" class="text-input" type="text" placeholder="Например: Смирнова Дарья" maxlength="45" value="${escapeHtml(state.studentName)}">
+        <div style="font-size:12.5px; color:var(--muted); margin-top:6px;">
+          Отобразится в шапке и на итоговом экране смены. Можно оставить поле пустым.
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" id="startBtn">
+        Начать с темы 1 →
+      </button>
+    `;
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      const inp = document.getElementById("studentNameInput");
+      state.studentName = inp ? inp.value.trim() : "";
+      state.step = "study";
+      state.modIdx = 0;
+      state.cardCursor = 0;
+      state.isFlipped = false;
+      renderStudy();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  function renderStudy() {
+    clearTimers();
+    setMentorStatus(false);
+    appScreen.classList.remove("chat-mode");
+
+    const mod = MODULES[state.modIdx];
+    const activeIds = mod.cardIds;
+    const currentCardId = activeIds[state.cardCursor];
+    const card = CARDS.find(c => c.id === currentCardId);
+
+    state.viewedCards[card.id] = true;
+    updateHUD();
+
+    const isLastCard = state.cardCursor >= activeIds.length - 1;
+    const isCurrentFlipped = Boolean(state.flippedCards[card.id]);
+    const lastCardId = activeIds[activeIds.length - 1];
+    const isLastCardFlipped = Boolean(state.flippedCards[lastCardId]);
+    const highlightNext = !isLastCard && isCurrentFlipped;
+    const highlightGoToTest = isLastCard && isLastCardFlipped;
+
+    appScreen.innerHTML = `
+      <div class="study-topic-title">${mod.title}</div>
+
+      <div class="flip-scene" id="flipScene">
+        <div class="flip-card ${state.isFlipped ? "is-flipped" : ""}" id="flipCard">
+          <div class="flip-face flip-front">
+            <div class="flip-top-meta">
+              <span class="flip-num">Карточка № ${card.id}</span>
+              <span class="flip-status-pill">Теория</span>
+            </div>
+            <div class="flip-question">${card.front}</div>
+            <div class="flip-hint">👆 Нажми, чтобы перевернуть карточку</div>
+          </div>
+
+          <div class="flip-face flip-back">
+            <div class="flip-top-meta">
+              <span class="flip-num">Правило · № ${card.id}</span>
+              <span style="font-size:11.5px; color:#CBD5E1; font-weight:700;">↻ Вернуть</span>
+            </div>
+            <div class="flip-answer">${card.back}</div>
+            <div class="flip-ref">${card.ref}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-nav-row">
+        <button type="button" class="mini-nav-btn" id="prevCardBtn" ${state.cardCursor === 0 ? "disabled" : ""}>← Назад</button>
+        <span style="font-size:13px; font-weight:700; color:var(--muted); text-align:center;">
+          ${state.cardCursor + 1} / ${activeIds.length}
+        </span>
+        <button type="button" class="mini-nav-btn ${highlightNext ? "mini-nav-btn-green" : ""}" id="nextCardBtn" ${isLastCard ? "disabled" : ""}>Вперёд →</button>
+      </div>
+
+      <button type="button" class="${highlightGoToTest ? "btn-success" : "btn-quiet"}" id="goToTestBtn">
+        Перейти к проверке по теме →
+      </button>
+    `;
+
+    document.getElementById("flipScene").addEventListener("click", () => {
+      state.isFlipped = !state.isFlipped;
+      document.getElementById("flipCard").classList.toggle("is-flipped", state.isFlipped);
+      if (state.isFlipped && !state.flippedCards[card.id]) {
+        state.flippedCards[card.id] = true;
+        const nextBtn = document.getElementById("nextCardBtn");
+        if (nextBtn && !isLastCard) {
+          nextBtn.classList.add("mini-nav-btn-green");
+        }
+        const goBtn = document.getElementById("goToTestBtn");
+        if (goBtn && isLastCard) {
+          goBtn.className = "btn-success";
+        }
+      }
+    });
+
+    document.getElementById("prevCardBtn").addEventListener("click", () => {
+      if (state.cardCursor > 0) {
+        state.cardCursor -= 1;
+        state.isFlipped = false;
+        renderStudy();
+      }
+    });
+
+    document.getElementById("nextCardBtn").addEventListener("click", () => {
+      if (state.cardCursor < activeIds.length - 1) {
+        state.cardCursor += 1;
+        state.isFlipped = false;
+        renderStudy();
+      }
+    });
+
+    document.getElementById("goToTestBtn").addEventListener("click", () => {
+      state.step = "test";
+      state.testCursor = 0;
+      renderTestInitial();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  // ===== SMOOTH NON-FLICKERING CHAT RENDERING =====
+  function renderTestInitial() {
+    clearTimers();
+    setMentorStatus(false);
+    appScreen.classList.add("chat-mode");
+    updateHUD();
+
+    const mod = MODULES[state.modIdx];
+    const currentTestId = mod.testIds[state.testCursor];
+    const t = TESTS.find(item => item.id === currentTestId);
+    const order = getShuffledOrder(t.id, t.options.length);
+
+    if (!state.testStatus[t.id]) {
+      state.testStatus[t.id] = {
+        firstTryWrong: false,
+        solved: false,
+        selectedOrigIdx: null,
+        lastPenalty: 0
+      };
+    }
+
+    const avatarSrc = AVATARS[t.avatarKey] || AVATARS.ticket;
+
+    appScreen.innerHTML = `
+      <div class="case-meta-row">
+        <span class="case-level-pill">${mod.title}</span>
+        <span class="case-num-pill">Ситуация ${t.id}/15</span>
+      </div>
+
+      <div class="chat-feed" id="chatFeed">
+        <div class="msg-row in">
+          <img class="msg-avatar" src="${avatarSrc}" alt="${escapeHtml(t.charName)}">
+          <div class="msg-bubble-wrap">
+            <div class="msg-bubble">
+              <div class="msg-sender-line">
+                <span class="msg-sender">${t.charName}</span>
+              </div>
+              <div>${t.question}</div>
+              <div class="msg-footer"><span>${t.time}</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reply-dock" id="replyDock"></div>
+    `;
+
+    renderReplyOptions(t, order);
+  }
+
+  function renderReplyOptions(t, order) {
+    const dock = document.getElementById("replyDock");
+    if (!dock) return;
+    const optionsHtml = order.map((origIdx, visualPos) => `
+      <button type="button" class="option-btn" data-orig="${origIdx}">
+        <span class="option-letter">${LETTERS[visualPos]}</span>
+        <span>${t.options[origIdx]}</span>
+      </button>
+    `).join("");
+
+    dock.innerHTML = `
+      <div class="reply-dock-label">Выбери ответ</div>
+      <div class="options-list" id="optionsList">${optionsHtml}</div>
+    `;
+
+    dock.querySelectorAll(".option-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        handleTestAnswerSmooth(Number(btn.getAttribute("data-orig")), t, order);
+      });
+    });
+  }
+
+  function handleTestAnswerSmooth(origIdx, t, order) {
+    clearTimers();
+    const mod = MODULES[state.modIdx];
+    const st = state.testStatus[t.id];
+    const isCorrect = origIdx === t.correctIdx;
+
+    st.selectedOrigIdx = origIdx;
+
+    if (isCorrect) {
+      st.solved = true;
+      if (!st.firstTryWrong) {
+        state.streak += 1;
+      }
+    } else {
+      st.firstTryWrong = true;
+      state.streak = 0;
+      const penalty = Math.min(10, state.score);
+      state.score -= penalty;
+      st.lastPenalty = penalty;
+      if (!state.mistakes.some(m => m.id === t.id)) {
+        state.mistakes.push({ id: t.id, title: t.title, topicTitle: mod.title });
+      }
+    }
+
+    // STEP 1: Smoothly fade out option buttons & replace with quiet messenger input bar
+    const optList = document.getElementById("optionsList");
+    const dock = document.getElementById("replyDock");
+    if (optList) optList.classList.add("fading-out");
+
+    const t0 = setTimeout(() => {
+      if (dock) {
+        dock.innerHTML = `<div class="fake-input-bar"><span>Сообщение...</span><span>✈️</span></div>`;
+      }
+    }, 180);
+    timers.push(t0);
+
+    // STEP 2: Append trainee's outgoing message directly into existing chatFeed (NO full re-render!)
+    const chatFeed = document.getElementById("chatFeed");
+    const outRow = document.createElement("div");
+    outRow.className = "msg-row out";
+    outRow.id = "traineeMsgRow";
+    outRow.innerHTML = `
+      <div class="msg-bubble-wrap" id="traineeBubbleWrap">
+        <div class="msg-bubble">
+          <div class="msg-sender-line">
+            <span class="msg-sender">${state.studentName ? escapeHtml(state.studentName) : "Стажёр"}</span>
+          </div>
+          <div>${t.options[origIdx]}</div>
+          <div class="msg-footer">
+            <span>${t.time}</span>
+            <span class="msg-checks">✓✓</span>
+          </div>
+        </div>
+      </div>
+    `;
+    chatFeed.appendChild(outRow);
+    scrollBottomSmooth();
+
+    // STEP 3: After 400ms pause ("reading"), show Mentor typing in header & chat
+    const t1 = setTimeout(() => {
+      setMentorStatus(true);
+      const typingRow = document.createElement("div");
+      typingRow.className = "msg-row in";
+      typingRow.id = "typingRow";
+      typingRow.innerHTML = `
+        <img class="msg-avatar mentor-ava" src="${AVATARS.mentor}" alt="Наставник">
+        <div class="typing-bubble">
+          <span>Наставник печатает</span>
+          <span class="typing-dots"><span></span><span></span><span></span></span>
+        </div>
+      `;
+      chatFeed.appendChild(typingRow);
+      scrollBottomSmooth();
+    }, 400);
+    timers.push(t1);
+
+    // STEP 4: After 1.6s of typing (total 2.0s), replace typing indicator with Mentor's reply + reaction + buttons
+    const t2 = setTimeout(() => {
+      setMentorStatus(false);
+      updateHUD(); // Update score & streak pills smoothly
+
+      const typingEl = document.getElementById("typingRow");
+      if (typingEl) typingEl.remove();
+
+      // Add Telegram-style reaction on trainee bubble if correct
+      if (isCorrect) {
+        const wrap = document.getElementById("traineeBubbleWrap");
+        if (wrap) {
+          const react = document.createElement("div");
+          react.className = "msg-reaction";
+          react.textContent = st.firstTryWrong ? "👍" : "🔥";
+          wrap.appendChild(react);
+        }
+      }
+
+      const badgeText = isCorrect
+        ? (st.firstTryWrong ? "✅ Разобрались" : "✅ Верно · +1 🔥")
+        : "🚩 Ошибка · −10%";
+
+      const mentorRow = document.createElement("div");
+      mentorRow.className = "msg-row in";
+      mentorRow.id = "mentorReplyRow";
+      mentorRow.innerHTML = `
+        <img class="msg-avatar mentor-ava" src="${AVATARS.mentor}" alt="Наставник">
+        <div class="msg-bubble-wrap">
+          <div class="msg-bubble ${isCorrect ? "mentor-ok" : "mentor-err"}">
+            <div class="msg-sender-line">
+              <span class="msg-sender">Наставник</span>
+              <span class="msg-status-pill">${badgeText}</span>
+            </div>
+            <div>${t.explanation}</div>
+            <div class="msg-footer"><span>${t.time}</span></div>
+          </div>
+        </div>
+      `;
+      chatFeed.appendChild(mentorRow);
+
+      // Show action buttons in bottom dock
+      const isLastTestInModule = state.testCursor >= mod.testIds.length - 1;
+      const isLastModule = state.modIdx >= MODULES.length - 1;
+      let nextLabel = "Следующая ситуация →";
+      if (isLastTestInModule) {
+        nextLabel = isLastModule ? "Завершить смену →" : `Перейти к теме ${state.modIdx + 2} →`;
+      }
+
+      if (dock) {
+        dock.innerHTML = `
+          <div class="dock-actions">
+            ${!isCorrect ? `<button type="button" class="btn-secondary" id="retryBtn">↺ Попробовать ещё раз (вернуть 10%)</button>` : ""}
+            <button type="button" class="btn-success" id="nextTestBtn">${nextLabel}</button>
+          </div>
+        `;
+        const retryBtn = document.getElementById("retryBtn");
+        if (retryBtn) {
+          retryBtn.addEventListener("click", () => handleTestRetrySmooth(t, order));
+        }
+        document.getElementById("nextTestBtn").addEventListener("click", handleTestNext);
+      }
+
+      scrollBottomSmooth();
+    }, 2000);
+    timers.push(t2);
+  }
+
+  function handleTestRetrySmooth(t, order) {
+    clearTimers();
+    setMentorStatus(false);
+    const st = state.testStatus[t.id];
+    if (st.lastPenalty > 0) {
+      state.score = Math.min(100, state.score + st.lastPenalty);
+      st.lastPenalty = 0;
+    }
+    st.selectedOrigIdx = null;
+    updateHUD();
+
+    const tr = document.getElementById("traineeMsgRow");
+    const mr = document.getElementById("mentorReplyRow");
+    const ty = document.getElementById("typingRow");
+    if (tr) tr.remove();
+    if (mr) mr.remove();
+    if (ty) ty.remove();
+
+    renderReplyOptions(t, order);
+  }
+
+  function handleTestNext() {
+    clearTimers();
+    setMentorStatus(false);
+    const mod = MODULES[state.modIdx];
+    if (state.testCursor < mod.testIds.length - 1) {
+      state.testCursor += 1;
+      renderTestInitial();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (state.modIdx < MODULES.length - 1) {
+      state.modIdx += 1;
+      state.step = "study";
+      state.cardCursor = 0;
+      state.isFlipped = false;
+      renderStudy();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      state.step = "final";
+      renderFinal();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  function renderFinal() {
+    clearTimers();
+    setMentorStatus(false);
+    appScreen.classList.remove("chat-mode");
+    updateHUD();
+
+    let statusTitle = "";
+    let statusDesc = "";
+    let statusColor = "var(--green)";
+
+    if (state.score >= 85) {
+      statusTitle = "Отличная смена!";
+      statusDesc = "Ты уверенно разобралась в правилах Политики АО «ФПК» № 509 и готова к работе.";
+      statusColor = "var(--green)";
+    } else if (state.score >= 65) {
+      statusTitle = "Хороший старт, есть пара нюансов";
+      statusDesc = "Основные правила усвоены, но стоит ещё раз открыть карточки по темам, где возникли сложности.";
+      statusColor = "var(--amber)";
+    } else {
+      statusTitle = "Нужно освежить карточки";
+      statusDesc = "В нескольких ситуациях был риск утечки данных. Просмотри карточки и пройди смену ещё раз.";
+      statusColor = "var(--red)";
+    }
+
+    const viewedTotal = Object.keys(state.viewedCards).length;
+
+    const mistakesHtml = state.mistakes.length === 0
+      ? `<div style="color:var(--green); font-weight:700; font-size:14.5px;">🎉 Все 15 ситуаций решены без единой ошибки с первой попытки!</div>`
+      : `
+        <div style="font-size:13.5px; color:var(--muted); margin-bottom:8px;">
+          Ситуации, на которых были ошибки (повтори перед выходом в зал):
+        </div>
+        <ul style="margin:0; padding-left:18px; font-size:14px; display:flex; flex-direction:column; gap:5px;">
+          ${state.mistakes.map(m => `<li><strong>№ ${m.id}. ${m.title}</strong> (${m.topicTitle})</li>`).join("")}
+        </ul>
+      `;
+
+    appScreen.innerHTML = `
+      <div class="bento-card" style="text-align:center;">
+        <h1 style="margin-top:2px; color:${statusColor};">${statusTitle}</h1>
+        ${state.studentName ? `<div style="font-weight:800; font-size:16px; margin-bottom:6px; color:var(--dark);">Стажёр: ${escapeHtml(state.studentName)}</div>` : ""}
+        <p style="margin:0; font-size:14.5px; color:#374151;">${statusDesc}</p>
+      </div>
+
+      <div class="bento-grid-2">
+        <div class="mini-bento" style="text-align:center;">
+          <div class="mini-bento-title">Безопасность</div>
+          <div class="mini-bento-val" style="font-size:22px; color:${statusColor};">${state.score}%</div>
+        </div>
+        <div class="mini-bento" style="text-align:center;">
+          <div class="mini-bento-title">Карточки просмотрены</div>
+          <div class="mini-bento-val" style="font-size:22px;">${viewedTotal} / ${CARDS.length}</div>
+        </div>
+      </div>
+
+      <div class="mentor-inline-card">
+        <img class="mentor-inline-ava" src="${AVATARS.mentor}" alt="Наставник">
+        <div>
+          <div class="mentor-inline-label">Итог от наставника</div>
+          <div class="mentor-inline-text">
+            «Молодец, что прошла все 7 тем! Если захочешь освежить какое-то правило перед сменой, все 16 карточек всегда под рукой в кнопке 🗂️.»
+          </div>
+        </div>
+      </div>
+
+      <div class="bento-card">
+        <h2 style="margin-bottom:8px;">Разбор ошибок</h2>
+        ${mistakesHtml}
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:9px;">
+        <button type="button" class="btn-secondary" id="openBaseFinalBtn">🗂️ Открыть все 16 карточек</button>
+        <button type="button" class="btn-primary" id="restartBtn">↺ Пройти тренажёр заново</button>
+      </div>
+    `;
+
+    document.getElementById("openBaseFinalBtn").addEventListener("click", openBaseModal);
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      state = createInitialState(state.studentName);
+      renderIntro();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  function scrollBottomSmooth() {
+    setTimeout(() => {
+      window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+    }, 40);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  renderIntro();
+})();
+</script>
+</body>
+</html>
